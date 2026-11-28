@@ -30,10 +30,33 @@ export interface PedidoResumenBackend {
   fechaCompra: string;
   total: number | string;
   estado: string;
+  codigoBoleta?: string | null;
+  envio?: number | string | null;
 }
 
 export interface PedidoDetalleBackend extends PedidoResumenBackend {
   detalles?: DetallePedidoBackend[] | null;
+  metodoPago?: string | null;
+  tipoTarjeta?: string | null;
+  codigoSeguimiento?: string | null;
+  direccionDespacho?: string | null;
+  fechaDespacho?: string | null;
+  horaDespacho?: string | null;
+  observaciones?: string | null;
+}
+
+export interface CrearPedidoRequest {
+  idUsuario: number;
+  items: { idProducto: number; cantidad: number }[];
+  codigoBoleta?: string;
+  envio?: number;
+  metodoPago?: string;
+  tipoTarjeta?: string;
+  codigoSeguimiento?: string;
+  direccionDespacho?: string;
+  fechaDespacho?: string;
+  horaDespacho?: string;
+  observaciones?: string;
 }
 
 const numero = (valor: unknown): number => {
@@ -47,16 +70,20 @@ export function estadoPagoDeBackend(estado?: string | null): "aprobado" | "recha
   return e === "cancelado" || e === "rechazado" ? "rechazado" : "aprobado";
 }
 
-function clienteDeBackend(usuario?: UsuarioBackend | null, idUsuario?: number): DatosDespacho {
+function clienteDeBackend(
+  usuario?: UsuarioBackend | null,
+  idUsuario?: number,
+  despacho?: PedidoDetalleBackend | null
+): DatosDespacho {
   return {
     nombre: usuario?.nombre || "Cliente",
     apellidos: usuario?.apellidos || (idUsuario ? `#${idUsuario}` : ""),
     correo: usuario?.email || "",
     telefono: usuario?.telefono || "",
-    direccion: usuario?.direccion || "",
-    // ms-pedidos no guarda datos de despacho; no inventamos información.
-    fechaDespacho: "",
-    horaDespacho: "",
+    direccion: despacho?.direccionDespacho || usuario?.direccion || "",
+    fechaDespacho: despacho?.fechaDespacho || "",
+    horaDespacho: despacho?.horaDespacho || "",
+    observaciones: despacho?.observaciones || "",
   };
 }
 
@@ -79,20 +106,23 @@ export function adaptarPedido(
 ): Pedido {
   const id = String(resumen.id);
   const items = itemsDeBackend(detalle?.detalles ?? []);
+  const envio = numero(detalle?.envio ?? resumen.envio);
   const total = numero(resumen.total);
-  const subtotalCalculado = items.reduce((t, i) => t + i.precio * i.cantidad, 0);
 
   return {
     id,
-    codigoBoleta: `B-${id.padStart(6, "0")}`,
+    codigoBoleta:
+      detalle?.codigoBoleta || resumen.codigoBoleta || `B-${id.padStart(6, "0")}`,
     fechaCreacion: resumen.fechaCompra,
-    cliente: clienteDeBackend(usuario, resumen.idUsuario),
+    cliente: clienteDeBackend(usuario, resumen.idUsuario, detalle),
     items,
-    subtotal: items.length > 0 ? subtotalCalculado : total,
-    envio: 0,
+    subtotal: Math.max(0, total - envio),
+    envio,
     total,
-    metodoPago: "tarjeta",
+    metodoPago: (detalle?.metodoPago as Pedido["metodoPago"]) || "tarjeta",
+    tipoTarjeta: (detalle?.tipoTarjeta as Pedido["tipoTarjeta"]) || undefined,
     estadoPago: estadoPagoDeBackend(detalle?.estado ?? resumen.estado),
+    codigoSeguimiento: detalle?.codigoSeguimiento || undefined,
   };
 }
 
@@ -122,7 +152,7 @@ export const pedidosApi = {
   obtener: (id: number) =>
     client.get<PedidoDetalleBackend>(`/api/v1/pedidos/${id}`),
 
-  crear: (data: { idUsuario: number; items: { idProducto: number; cantidad: number }[] }) =>
+  crear: (data: CrearPedidoRequest) =>
     client.post<PedidoDetalleBackend>("/api/v1/pedidos", data),
 
   cambiarEstado: (id: number, estado: string) =>

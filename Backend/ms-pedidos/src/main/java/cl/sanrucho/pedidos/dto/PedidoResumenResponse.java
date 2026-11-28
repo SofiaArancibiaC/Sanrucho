@@ -20,4 +20,6 @@ public class PedidoResumenResponse {
     private LocalDateTime fechaCompra;
     private BigDecimal total;
     private EstadoPedido estado;
+    private String codigoBoleta;
+    private BigDecimal envio;
 }

@@ -112,12 +112,21 @@ public class PedidoService {
                     .multiply(BigDecimal.valueOf(entry.getValue())));
         }
 
-        // 3. Crear el pedido en estado Pendiente.
+        // 3. Crear el pedido en estado Pendiente. El envio viaja en el request
+        //    y se suma al total para que coincida con la boleta del checkout.
         Pedido pedido = pedidoMapper.toEntity(request);
+        BigDecimal envio = request.getEnvio() != null ? request.getEnvio() : BigDecimal.ZERO;
         pedido.setFechaCompra(LocalDateTime.now());
-        pedido.setTotal(total);
+        pedido.setEnvio(envio);
+        pedido.setTotal(total.add(envio));
         pedido.setEstado(EstadoPedido.Pendiente);
         pedido = pedidoRepository.save(pedido);
+
+        // Si el frontend no envio codigo de boleta, se genera uno con el id.
+        if (pedido.getCodigoBoleta() == null || pedido.getCodigoBoleta().isBlank()) {
+            pedido.setCodigoBoleta(String.format("B-%06d", pedido.getId()));
+            pedido = pedidoRepository.save(pedido);
+        }
 
         // 4. Descontar stock. Si una linea falla, se repone lo ya descontado.
         List<DetallePedido> detalles = new ArrayList<>();

@@ -194,8 +194,22 @@ Parámetros comunes: `page`, `size`.
 **Crear pedido**
 
 ```json
-{ "idUsuario": 3, "items": [{ "idProducto": 2, "cantidad": 1 }] }
+{
+  "idUsuario": 3,
+  "items": [{ "idProducto": 2, "cantidad": 1 }],
+  "codigoBoleta": "BOLETA-261128-AB12",
+  "envio": 3990,
+  "metodoPago": "tarjeta",
+  "tipoTarjeta": "debito",
+  "codigoSeguimiento": "SR-AB12CD",
+  "direccionDespacho": "Calle Falsa 123",
+  "fechaDespacho": "2026-11-30",
+  "horaDespacho": "10:30",
+  "observaciones": "Llamar al llegar"
+}
 ```
+
+> `envio` se suma al total de los productos. Si no se envía `codigoBoleta`, el backend genera `B-00000N` con el id del pedido.
 
 **`PedidoResponse`**
 
@@ -204,8 +218,17 @@ Parámetros comunes: `page`, `size`.
   "id": 1,
   "idUsuario": 3,
   "fechaCompra": "2026-11-10T14:30:00",
-  "total": 25980,
-  "estado": "Pagado",
+  "total": 29970,
+  "estado": "Pendiente",
+  "codigoBoleta": "BOLETA-261128-AB12",
+  "envio": 3990,
+  "metodoPago": "tarjeta",
+  "tipoTarjeta": "debito",
+  "codigoSeguimiento": "SR-AB12CD",
+  "direccionDespacho": "Calle Falsa 123",
+  "fechaDespacho": "2026-11-30",
+  "horaDespacho": "10:30",
+  "observaciones": "Llamar al llegar",
   "detalles": [
     { "idDetalle": 1, "idProducto": 1, "nombreProducto": "Peluche Hello Kitty", "cantidad": 1, "precioUnitario": 19990, "subtotal": 19990 }
   ]

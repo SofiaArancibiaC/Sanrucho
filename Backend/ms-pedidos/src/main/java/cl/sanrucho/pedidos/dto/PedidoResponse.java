@@ -1,6 +1,7 @@
 package cl.sanrucho.pedidos.dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -22,4 +23,14 @@ public class PedidoResponse {
     private BigDecimal total;
     private EstadoPedido estado;
     private List<DetallePedidoResponse> detalles;
+
+    private String codigoBoleta;
+    private BigDecimal envio;
+    private String metodoPago;
+    private String tipoTarjeta;
+    private String codigoSeguimiento;
+    private String direccionDespacho;
+    private LocalDate fechaDespacho;
+    private String horaDespacho;
+    private String observaciones;
 }

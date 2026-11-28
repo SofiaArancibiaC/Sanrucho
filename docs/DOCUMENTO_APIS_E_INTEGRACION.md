@@ -102,7 +102,12 @@ CORS global: orígenes `*`, métodos `*`, cabeceras `*`, `allow-credentials: tru
 | `PedidoResumenResponse.id` (number) | `Pedido.id` (string) | `String(id)` |
 | — | `Pedido.codigoBoleta` | generado: `B-${id.padStart(6,"0")}` |
 | `DetallePedidoResponse[]` | `Pedido.items[]` | `idProducto→id`, `nombreProducto→nombre`, `precioUnitario→precio`, `cantidad` |
-| `PedidoResponse.total` | `Pedido.total` | `Number(total)` (BigDecimal → number) |
+| `PedidoResponse.total` | `Pedido.total` | `Number(total)` (BigDecimal → number; ya incluye el envío) |
+| `PedidoResponse.envio` | `Pedido.envio` | `Number(envio)`; `subtotal = total − envio` |
+| `PedidoResponse.codigoBoleta` | `Pedido.codigoBoleta` | directo (el mismo que generó el checkout) |
+| `PedidoResponse.metodoPago` / `tipoTarjeta` | `Pedido.metodoPago` / `tipoTarjeta` | directo |
+| `PedidoResponse.codigoSeguimiento` | `Pedido.codigoSeguimiento` | directo |
+| `PedidoResponse.direccionDespacho`, `fechaDespacho`, `horaDespacho`, `observaciones` | `Pedido.cliente` | directo; si el pedido es antiguo se completan desde `ms-usuarios` |
 | `idUsuario` del pedido | `Pedido.cliente` | consulta a `ms-usuarios`; si no hay permisos, valores genéricos |
 
 Archivos responsables: `src/api/pedidos.ts`, `src/api/productos.ts`, `src/api/usuarios.ts`, `src/api/categorias.ts`, `src/hooks/useProductos.ts`, `src/hooks/useUsuarios.ts`, `src/hooks/useTablasMaestras.ts`.
@@ -132,6 +137,7 @@ Archivos responsables: `src/api/pedidos.ts`, `src/api/productos.ts`, `src/api/us
 | Compras nuevas no se registraban | `POST /pedidos` → 403: Feign a `ms-usuarios` con rol cliente no autorizado | Permitir lectura de usuarios a `CLIENTE` |
 | RUN rechazado al editar usuario | Base guarda RUN con guion; validador solo aceptaba dígitos | Normalizar puntos/guion en `validarRun` |
 | Reportes en cero | `AdminReportes` leía `localStorage` | Usar hooks del backend |
+| La boleta del checkout no coincidía con el historial (envío, código, despacho, pago) | Esos datos solo vivían en `localStorage`; el backend guardaba solo items y total | Persistir `codigoBoleta`, `envio`, `metodoPago`, `tipoTarjeta`, `codigoSeguimiento` y datos de despacho; el checkout los envía en `POST /pedidos` |
 
 > Lección operativa: los `Dockerfile` solo copian `target/*.jar`. Después de cambiar código Java o `application.yml`, ejecutar:
 > ```bash

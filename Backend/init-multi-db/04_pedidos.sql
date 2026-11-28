@@ -6,14 +6,23 @@ CREATE TABLE pedidos (
     id_usuario INT NOT NULL, -- Referencia lógica a usuarios.id_usuario
     fecha_compra TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     total NUMERIC(10) NOT NULL,
-    estado VARCHAR(50) DEFAULT 'Pendiente'
+    estado VARCHAR(50) DEFAULT 'Pendiente',
+    codigo_boleta VARCHAR(50),
+    envio NUMERIC(10) DEFAULT 0,
+    metodo_pago VARCHAR(20),
+    tipo_tarjeta VARCHAR(20),
+    codigo_seguimiento VARCHAR(50),
+    direccion_despacho VARCHAR(255),
+    fecha_despacho DATE,
+    hora_despacho VARCHAR(10),
+    observaciones VARCHAR(500)
 );
 
 -- Datos de prueba para Pedidos (totales coherentes con detalle_pedidos)
-INSERT INTO pedidos (id_usuario, fecha_compra, total, estado) VALUES
-(3, '2026-11-10 14:30:00', 25980, 'Pagado'),
-(4, '2026-11-11 09:15:00', 13990, 'Enviado'),
-(3, '2026-11-12 11:45:00', 17990, 'Pendiente');
+INSERT INTO pedidos (id_usuario, fecha_compra, total, estado, codigo_boleta, envio) VALUES
+(3, '2026-11-10 14:30:00', 25980, 'Pagado', 'B-000001', 0),
+(4, '2026-11-11 09:15:00', 13990, 'Enviado', 'B-000002', 0),
+(3, '2026-11-12 11:45:00', 17990, 'Pendiente', 'B-000003', 0);
 
 
 

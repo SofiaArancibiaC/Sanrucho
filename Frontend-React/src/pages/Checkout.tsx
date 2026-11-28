@@ -173,6 +173,16 @@ const confirmarPago = async (e: React.FormEvent) => {
           await pedidosApi.crear({
             idUsuario: sesion.idUsuario,
             items: items as { idProducto: number; cantidad: number }[],
+            // Se persisten los mismos datos que muestra la boleta del checkout.
+            codigoBoleta: pedido.codigoBoleta,
+            envio: pedido.envio,
+            metodoPago: pedido.metodoPago,
+            tipoTarjeta: pedido.tipoTarjeta,
+            codigoSeguimiento: pedido.codigoSeguimiento,
+            direccionDespacho: despacho.direccion,
+            fechaDespacho: despacho.fechaDespacho || undefined,
+            horaDespacho: despacho.horaDespacho || undefined,
+            observaciones: despacho.observaciones || undefined,
           });
         } catch (err) {
           console.error("No se pudo registrar el pedido en backend:", err);
