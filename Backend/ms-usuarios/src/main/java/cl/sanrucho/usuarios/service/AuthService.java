@@ -1,8 +1,10 @@
 package cl.sanrucho.usuarios.service;
 
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import cl.sanrucho.common.exception.DuplicateResourceException;
 import cl.sanrucho.usuarios.dto.AuthResponse;
 import cl.sanrucho.usuarios.dto.LoginRequest;
 import cl.sanrucho.usuarios.dto.UsuarioRequest;
@@ -31,9 +33,9 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest request) {
         Usuario usuario = repository.findByEmail(request.getEmail()).stream().findFirst()
-                .orElseThrow(() -> new RuntimeException("Credenciales inválidas"));
+                .orElseThrow(() -> new BadCredentialsException("Credenciales inválidas"));
         if (!passwordEncoder.matches(request.getPassword(), usuario.getPasswordHash())) {
-            throw new RuntimeException("Credenciales inválidas");
+            throw new BadCredentialsException("Credenciales inválidas");
         }
         String token = jwtService.generateToken(
                 usuario.getEmail(),
@@ -44,7 +46,7 @@ public class AuthService {
 
     public AuthResponse register(UsuarioRequest request) {
         if (repository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("El email ya está registrado");
+            throw new DuplicateResourceException("Usuario", "email", request.getEmail(), request.getNombre());
         }
         Usuario usuario = mapper.toEntity(request);
         usuario.setPasswordHash(passwordEncoder.encode(request.getPassword()));

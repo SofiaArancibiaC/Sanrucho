@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import cl.sanrucho.common.exception.DuplicateResourceException;
+import cl.sanrucho.common.exception.EntityNotFoundException;
 import cl.sanrucho.usuarios.dto.UsuarioRequest;
 import cl.sanrucho.usuarios.dto.UsuarioResponse;
 import cl.sanrucho.usuarios.mapper.UsuarioMapper;
@@ -26,22 +28,22 @@ public class UsuarioService {
 
     public UsuarioResponse findById(Integer id) {
         Usuario usuario = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Usuario", "ID", id));
         return mapper.toResponse(usuario);
     }
 
     public UsuarioResponse findByRun(String run) {
         Usuario usuario = repository.findByRun(run)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Usuario", "RUN", run));
         return mapper.toResponse(usuario);
     }
 
     public UsuarioResponse create(UsuarioRequest request) {
         if (repository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("El email ya está registrado");
+            throw new DuplicateResourceException("Usuario", "email", request.getEmail(), request.getNombre());
         }
         if (request.getRun() != null && repository.existsByRun(request.getRun())) {
-            throw new RuntimeException("El RUN ya está registrado");
+            throw new DuplicateResourceException("Usuario", "RUN", request.getRun(), request.getNombre());
         }
         Usuario usuario = mapper.toEntity(request);
         if (request.getPassword() != null && !request.getPassword().isBlank()) {
@@ -55,7 +57,7 @@ public class UsuarioService {
 
     public UsuarioResponse update(Integer id, UsuarioRequest request) {
         Usuario usuario = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Usuario", "ID", id));
         usuario.setRun(request.getRun());
         usuario.setNombre(request.getNombre());
         usuario.setApellidos(request.getApellidos());
@@ -77,14 +79,14 @@ public class UsuarioService {
 
     public void delete(Integer id) {
         if (!repository.existsById(id)) {
-            throw new RuntimeException("Usuario no encontrado");
+            throw new EntityNotFoundException("Usuario", "ID", id);
         }
         repository.deleteById(id);
     }
 
     public void deleteByRun(String run) {
         Usuario usuario = repository.findByRun(run)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Usuario", "RUN", run));
         repository.delete(usuario);
     }
 }

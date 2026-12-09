@@ -42,3 +42,17 @@ management:
   endpoint:
     health:
       show-details: always
+
+# ------------------------------------------------------------
+# Swagger / OpenAPI
+# UI: http://localhost:9001/swagger-ui.html
+# JSON: http://localhost:9001/v3/api-docs
+# ------------------------------------------------------------
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    try-it-out-enabled: true
+  api-docs:
+    path: /v3/api-docs

@@ -58,11 +58,18 @@ spring:
             filters:
               - RewritePath=/ms-pedidos/(?<segment>.*), /${segment}
 
-          # 4. ms-usuarios (no gestionado en este repo)
+          # 4. ms-usuarios
           - id: ms-usuarios
             uri: lb://ms-usuarios
             predicates:
               - Path=/api/v1/usuarios/**, /api/v1/auth/**
+          # Documentacion de ms-usuarios (consumida por el Swagger del gateway)
+          - id: ms-usuarios-swagger
+            uri: lb://ms-usuarios
+            predicates:
+              - Path=/ms-usuarios/v3/api-docs/**
+            filters:
+              - RewritePath=/ms-usuarios/(?<segment>.*), /${segment}
 
 eureka:
   client:
@@ -81,11 +88,13 @@ management:
       show-details: always
 
 # Swagger unificado en http://localhost:9000/swagger-ui.html
-# El desplegable permite elegir entre los 3 microservicios.
+# El desplegable permite elegir entre los 4 microservicios.
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
     urls:
+      - name: ms-usuarios
+        url: /ms-usuarios/v3/api-docs
       - name: ms-catalogo
         url: /ms-catalogo/v3/api-docs
       - name: ms-pedidos

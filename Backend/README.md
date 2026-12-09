@@ -208,9 +208,11 @@ En Windows: `run-all.bat` (usa `mvn spring-boot:run`) o `run-test.bat` (usa los 
 
 ```bash
 curl http://localhost:8761        # panel de Eureka
+curl http://localhost:9001/actuator/health
 curl http://localhost:9002/actuator/health
 curl http://localhost:9003/actuator/health
 curl http://localhost:9004/actuator/health
+curl http://localhost:9001/swagger-ui.html
 curl http://localhost:9002/swagger-ui.html
 ```
 
@@ -477,6 +479,7 @@ Respuesta esperada: `{ "token": "eyJhbGciOiJIUzI1NiJ9..." }` (o el campo que use
 
 | Servicio | URL |
 | --- | --- |
+| Usuarios | <http://localhost:9001/swagger-ui.html> |
 | Catálogo | <http://localhost:9002/swagger-ui.html> |
 | Pedidos | <http://localhost:9003/swagger-ui.html> |
 | Pagos | <http://localhost:9004/swagger-ui.html> |
@@ -491,13 +494,13 @@ El JSON crudo está en `http://localhost:<puerto>/v3/api-docs` (y `.yaml`).
 4. Prueba primero un `GET` (por ejemplo `GET /api/v1/productos`) para confirmar que responde 200.
 5. Luego usa `POST` / `PATCH` con los JSON de la sección 4. Si el botón **Try it out** está deshabilitado, revisa el token.
 
-Los endpoints aparecen agrupados por `@Tag` (`Productos`, `Categorías`, `Pedidos`, `Pagos`) y ordenados por método HTTP.
+Los endpoints aparecen agrupados por `@Tag` (`Autenticación`, `Usuarios`, `Productos`, `Categorías`, `Pedidos`, `Pagos`) y ordenados por método HTTP.
 
 ### Swagger unificado en el gateway (necesita Eureka)
 
 <http://localhost:9000/swagger-ui.html>
 
-Arriba a la derecha aparece un desplegable con **ms-catalogo**, **ms-pedidos** y **ms-pagos**. Al elegir uno se carga el `/v3/api-docs` de ese servicio a través de las rutas `RewritePath` del gateway.
+Arriba a la derecha aparece un desplegable con **ms-usuarios**, **ms-catalogo**, **ms-pedidos** y **ms-pagos**. Al elegir uno se carga el `/v3/api-docs` de ese servicio a través de las rutas `RewritePath` del gateway.
 
 > Para que el desplegable cargue, los microservicios deben estar registrados en Eureka (panel en <http://localhost:8761>).
 
